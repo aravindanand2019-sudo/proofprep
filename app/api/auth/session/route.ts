@@ -5,6 +5,7 @@ import { z } from "zod";
 import { SESSION_COOKIE, SESSION_MAX_AGE_MS } from "@/lib/auth/constants";
 import { homeFor } from "@/lib/auth/routing";
 import { getAdminAuth } from "@/lib/firebase/admin";
+import { isAdminRole, roleForEmail } from "@/lib/server/admin";
 import { errorResponse } from "@/lib/server/session";
 import { ensureUser } from "@/lib/server/users";
 
@@ -34,7 +35,11 @@ export async function POST(request: Request) {
       expiresIn: SESSION_MAX_AGE_MS,
     });
 
-    const response = NextResponse.json({ redirectTo: homeFor(user.onboardingStep) });
+    // Admins who aren't preparing themselves (e.g. a placement officer) land on the console.
+    const admin = decoded.email ? isAdminRole(await roleForEmail(decoded.email)) : false;
+    const redirectTo =
+      admin && user.onboardingStep !== "done" ? "/admin" : homeFor(user.onboardingStep);
+    const response = NextResponse.json({ redirectTo });
     response.cookies.set(SESSION_COOKIE, sessionCookie, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",

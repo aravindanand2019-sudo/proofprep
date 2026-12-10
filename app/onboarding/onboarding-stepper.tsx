@@ -13,11 +13,12 @@ import {
   type FormStep,
   type OnboardingRequest,
 } from "@/lib/onboarding";
-import { MAX_TARGET_COMPANIES } from "@/lib/schemas";
+import { MAX_TARGET_COMPANIES, YEAR_LABELS, type YearOfStudy } from "@/lib/schemas";
 
 export type OnboardingDefaults = {
   targetRole: string;
   targetCompanies: string[];
+  yearOfStudy: YearOfStudy | "";
   placementDate: string;
   hoursPerDay: number;
   github: string;
@@ -102,6 +103,7 @@ export function OnboardingStepper({ initialStep, firstName, defaults, companies 
           step: "target",
           targetRole: values.targetRole,
           targetCompanies: values.targetCompanies,
+          yearOfStudy: values.yearOfStudy as YearOfStudy,
         };
       case "timeline":
         return {
@@ -116,6 +118,10 @@ export function OnboardingStepper({ initialStep, firstName, defaults, companies 
 
   async function submit(event?: FormEvent, override?: OnboardingRequest) {
     event?.preventDefault();
+    if (!override && step === "target" && !values.yearOfStudy) {
+      setError("Pick your year of study.");
+      return;
+    }
     setSaving(true);
     setError(null);
     try {
@@ -175,6 +181,25 @@ export function OnboardingStepper({ initialStep, firstName, defaults, companies 
                 placeholder="Or type your own"
                 maxLength={80}
               />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label>Year of study</Label>
+              <div className="flex flex-wrap gap-2">
+                {(Object.keys(YEAR_LABELS) as YearOfStudy[]).map((y) => (
+                  <Chip
+                    key={y}
+                    selected={values.yearOfStudy === y}
+                    onClick={() => set("yearOfStudy", y)}
+                  >
+                    {YEAR_LABELS[y]}
+                  </Chip>
+                ))}
+              </div>
+              {(values.yearOfStudy === "4" || values.yearOfStudy === "alumni") && (
+                <p className="text-muted-foreground text-sm">
+                  You can also share your interview experiences to help your juniors.
+                </p>
+              )}
             </div>
             <div className="flex flex-col gap-2">
               <Label>Target companies (up to {MAX_TARGET_COMPANIES})</Label>

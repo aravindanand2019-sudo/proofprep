@@ -8,6 +8,8 @@ export const PUBLIC_PATHS = ["/", "/status"];
 const ONBOARDING_PATHS = ["/onboarding"];
 /** The assessment is part of onboarding's last step, and also available afterwards. */
 const ASSESSMENT_PATHS = ["/assessment"];
+/** Open to any signed-in user; the page itself checks the admin role on the server. */
+const ADMIN_PATHS = ["/admin"];
 
 function matches(pathname: string, prefixes: string[]): boolean {
   return prefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`));
@@ -27,6 +29,7 @@ export function redirectFor(pathname: string, step: OnboardingStep | null): stri
   if (step === null) return isPublic ? null : "/";
   if (pathname === "/") return homeFor(step);
   if (isPublic) return null;
+  if (matches(pathname, ADMIN_PATHS)) return null;
 
   if (step === "done") {
     return matches(pathname, ONBOARDING_PATHS) ? "/home" : null;

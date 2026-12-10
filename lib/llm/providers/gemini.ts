@@ -19,9 +19,9 @@ type GeminiResponse = {
 };
 
 function toPart(part: PromptPart): GeminiPart {
-  return part.type === "pdf"
-    ? { inlineData: { mimeType: "application/pdf", data: part.base64 } }
-    : { text: part.text };
+  if (part.type === "pdf") return { inlineData: { mimeType: "application/pdf", data: part.base64 } };
+  if (part.type === "media") return { inlineData: { mimeType: part.mimeType, data: part.base64 } };
+  return { text: part.text };
 }
 
 /** Transient statuses: retried with backoff, then on the fallback model. */
@@ -110,5 +110,6 @@ export const geminiProvider: LlmProvider = {
   // Free-tier keys have no Pro quota, so "strong" uses Flash too; override with LLM_MODEL_STRONG.
   // 2.5 Flash is the stable default; the newest Flash is the fallback when it is overloaded.
   defaultModels: { strong: "gemini-2.5-flash", fast: "gemini-flash-lite-latest" },
+  supportsMedia: true,
   generateStructured,
 };

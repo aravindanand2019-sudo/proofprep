@@ -21,6 +21,7 @@ import {
 import { HttpError } from "./api";
 import { tryLlm } from "./llm";
 import { recordSnapshots } from "./readiness";
+import { safeRecordPractice, streakView, type StreakView } from "./streak";
 
 export const DAILY_COUNT = 3;
 const DIFFICULTY_RANK = { Easy: 1, Medium: 2, Hard: 3 } as const;
@@ -97,6 +98,7 @@ export async function getDailyCoding(uid: string, now = new Date()): Promise<Dai
 }
 
 export type SubmitResult = {
+  streak: StreakView | null;
   solved: boolean;
   firstSolve: boolean;
   review: PCodeOutput | null;
@@ -175,7 +177,9 @@ export async function submitCoding(
   ]);
   if (firstSolve || !solved) await recordSnapshots(uid, "practice");
 
+  const streak = await safeRecordPractice(uid);
   return {
+    streak: streak ? streakView(streak) : null,
     solved,
     firstSolve,
     review: ai.ok ? ai.data : null,

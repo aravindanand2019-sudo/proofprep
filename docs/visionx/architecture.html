@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ProofPrep Architecture</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  :root {
+    --ink: #14213d; --muted: #5b6475; --line: #d7dbe3; --bg: #ffffff;
+    --navy: #1b2a4a; --rust: #b5452b; --teal: #1f7a6d; --amber: #c98a12; --violet: #5b4bb7;
+    --soft-navy: #eef1f7; --soft-rust: #fbefeb; --soft-teal: #e8f4f2; --soft-amber: #fbf3e2; --soft-violet: #efedfa;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI", Inter, Arial, sans-serif; font-size: 10.5pt; line-height: 1.38; }
+  .page { width: 297mm; height: 210mm; padding: 11mm 13mm 9mm; position: relative;
+    page-break-after: always; overflow: hidden; display: flex; flex-direction: column; gap: 4mm; }
+  .page:last-child { page-break-after: auto; }
+  header.bar { display: flex; justify-content: space-between; align-items: baseline;
+    border-bottom: 2px solid var(--navy); padding-bottom: 2.5mm; }
+  header.bar h1 { font-size: 19pt; margin: 0; letter-spacing: -0.2px; }
+  header.bar .tag { color: var(--muted); font-size: 9pt; }
+  footer { position: absolute; bottom: 5mm; left: 13mm; right: 13mm; display: flex;
+    justify-content: space-between; color: var(--muted); font-size: 8pt; }
+  h2 { font-size: 12pt; margin: 0 0 1.5mm; color: var(--navy); }
+  h3 { font-size: 10.5pt; margin: 0 0 1mm; }
+  p { margin: 0 0 1.5mm; }
+  ul { margin: 0; padding-left: 4.5mm; }
+  li { margin-bottom: 0.8mm; }
+  .grid { display: grid; gap: 4mm; }
+  .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .card { border: 1px solid var(--line); border-radius: 3mm; padding: 3mm 3.5mm; background: #fff; }
+  .card.navy { background: var(--soft-navy); border-color: #c9d1e3; }
+  .card.rust { background: var(--soft-rust); border-color: #efcfc5; }
+  .card.teal { background: var(--soft-teal); border-color: #c3e1dc; }
+  .card.amber { background: var(--soft-amber); border-color: #ecd9ac; }
+  .card.violet { background: var(--soft-violet); border-color: #d5d0f1; }
+  .kpi { text-align: center; padding: 3mm 2mm; }
+  .kpi b { display: block; font-size: 20pt; color: var(--navy); line-height: 1.1; }
+  .kpi span { font-size: 8.5pt; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 8.8pt; }
+  th, td { text-align: left; padding: 1.2mm 1.8mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--soft-navy); color: var(--navy); font-weight: 600; }
+  code, .mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.6pt; }
+  .pill { display: inline-block; font-size: 7.5pt; font-weight: 600; padding: 0.3mm 2mm;
+    border-radius: 10mm; background: var(--soft-teal); color: var(--teal); }
+  .pill.new { background: var(--soft-rust); color: var(--rust); }
+  .pill.amber { background: var(--soft-amber); color: var(--amber); }
+  .muted { color: var(--muted); }
+  .hero { display: grid; grid-template-columns: 1.25fr 1fr; gap: 6mm; align-items: center; flex: 1; }
+  .hero h1 { font-size: 34pt; margin: 0; letter-spacing: -0.8px; color: var(--navy); }
+  .hero .sub { font-size: 14pt; color: var(--rust); font-weight: 600; margin: 1mm 0 4mm; }
+  .eyebrow { font-size: 9pt; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  svg text { font-family: "Segoe UI", Inter, Arial, sans-serif; }
+  .formula { font-family: Consolas, monospace; background: var(--soft-navy); padding: 2mm 3mm;
+    border-radius: 2mm; font-size: 9.5pt; text-align: center; margin: 1.5mm 0; }
+  .trl { display: grid; grid-template-columns: repeat(9, 1fr); gap: 1.2mm; margin: 2mm 0; }
+  .trl div { text-align: center; font-size: 8pt; padding: 2mm 0.5mm; border-radius: 1.5mm; background: #f1f2f5; color: var(--muted); }
+  .trl div b { display: block; font-size: 11pt; }
+  .trl .done { background: var(--soft-teal); color: var(--teal); }
+  .trl .now { background: var(--teal); color: #fff; }
+  .trl .next { background: var(--soft-amber); color: var(--amber); }
+</style>
+</head>
+<body>
+
+<!-- ============ PAGE 1: COVER ============ -->
+<section class="page">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">VentureQuest 2026 · Stage 1 Bootcamp · Technical Product Audit</div>
+      <h1>ProofPrep</h1>
+      <div class="sub">AI placement preparation that proves where you stand</div>
+      <p style="font-size:11.5pt">Students at Indian engineering colleges prepare for campus placements with generic question banks.
+      They don't know <b>where they stand for a specific company</b>, <b>why</b> they get questions wrong, or whether their
+      resume survives a technical interview.</p>
+      <p style="font-size:11.5pt">ProofPrep runs one measured loop: <b>Diagnose → Target → Practise → Re-measure</b>. Every score
+      is computed by a published formula, every mistake is classified, and every resume claim is checked against the student's own code.</p>
+      <div class="grid g4" style="margin-top:4mm">
+        <div class="card kpi"><b>11</b><span>AI prompts, schema-validated</span></div>
+        <div class="card kpi"><b>24</b><span>API routes</span></div>
+        <div class="card kpi"><b>5</b><span>company readiness models</span></div>
+        <div class="card kpi"><b>46/46</b><span>unit tests passing</span></div>
+      </div>
+      <p class="muted" style="margin-top:4mm;font-size:9pt">Live: proofprep-six.vercel.app · Track: Future-Ready Digital Solutions &amp; Tech Entrepreneurship · SDG 4 (Quality Education), SDG 8 (Decent Work)</p>
+    </div>
+    <div>
+      <svg viewBox="0 0 360 360" width="100%" role="img" aria-label="The ProofPrep loop">
+        <defs>
+          <marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1b2a4a"/></marker>
+        </defs>
+        <circle cx="180" cy="180" r="118" fill="none" stroke="#d7dbe3" stroke-width="2" stroke-dasharray="4 5"/>
+        <path d="M 220 70 A 118 118 0 0 1 290 140" fill="none" stroke="#1b2a4a" stroke-width="2.5" marker-end="url(#ah)"/>
+        <path d="M 290 220 A 118 118 0 0 1 220 290" fill="none" stroke="#1b2a4a" stroke-width="2.5" marker-end="url(#ah)"/>
+        <path d="M 140 290 A 118 118 0 0 1 70 220" fill="none" stroke="#1b2a4a" stroke-width="2.5" marker-end="url(#ah)"/>
+        <path d="M 70 140 A 118 118 0 0 1 140 70" fill="none" stroke="#1b2a4a" stroke-width="2.5" marker-end="url(#ah)"/>
+        <g>
+          <rect x="120" y="32" width="120" height="50" rx="10" fill="#fbefeb" stroke="#b5452b"/>
+          <text x="180" y="54" text-anchor="middle" font-weight="700" font-size="14" fill="#b5452b">DIAGNOSE</text>
+          <text x="180" y="71" text-anchor="middle" font-size="10" fill="#5b6475">Assessment + mistakes</text>
+        </g>
+        <g>
+          <rect x="250" y="155" width="104" height="50" rx="10" fill="#fbf3e2" stroke="#c98a12"/>
+          <text x="302" y="177" text-anchor="middle" font-weight="700" font-size="14" fill="#c98a12">TARGET</text>
+          <text x="302" y="194" text-anchor="middle" font-size="10" fill="#5b6475">Gap + roadmap</text>
+        </g>
+        <g>
+          <rect x="120" y="278" width="120" height="50" rx="10" fill="#e8f4f2" stroke="#1f7a6d"/>
+          <text x="180" y="300" text-anchor="middle" font-weight="700" font-size="14" fill="#1f7a6d">PRACTISE</text>
+          <text x="180" y="317" text-anchor="middle" font-size="10" fill="#5b6475">Code, drill, speak, mock</text>
+        </g>
+        <g>
+          <rect x="6" y="155" width="104" height="50" rx="10" fill="#efedfa" stroke="#5b4bb7"/>
+          <text x="58" y="177" text-anchor="middle" font-weight="700" font-size="14" fill="#5b4bb7">RE-MEASURE</text>
+          <text x="58" y="194" text-anchor="middle" font-size="10" fill="#5b6475">Mastery + readiness</text>
+        </g>
+        <text x="180" y="172" text-anchor="middle" font-size="12" fill="#5b6475">Readiness for</text>
+        <text x="180" y="192" text-anchor="middle" font-size="16" font-weight="700" fill="#1b2a4a">your company</text>
+      </svg>
+    </div>
+  </div>
+  <div class="grid g3">
+    <div class="card rust"><h3>1 · Mistake Diagnosis</h3><p>Every wrong answer becomes a <i>concept gap</i>, <i>application gap</i> or <i>careless slip</i>, plus an <i>overconfident</i> flag. Rules decide first; AI covers only what rules can't, so every label can be traced.</p></div>
+    <div class="card amber"><h3>2 · Project Defense</h3><p>Resume says "real-time WebSockets", code polls every 10 s. ProofPrep reads the repo, marks the claim <b>unsupported</b> with the file as evidence, and the AI interviewer asks about it first.</p></div>
+    <div class="card teal"><h3>3 · Communication Coach</h3><p>Typed or spoken answers scored on STAR / Claim-Reason-Example structure, relevance, clarity and length. Pace and filler words computed in code. Never judges accent.</p></div>
+  </div>
+  <footer><span>ProofPrep · Coimbatore Institute of Technology · CSE (AI/ML)</span><span>1 / 6</span></footer>
+</section>
+
+<!-- ============ PAGE 2: SYSTEM ARCHITECTURE ============ -->
+<section class="page">
+  <header class="bar"><h1>System architecture</h1><span class="tag">Current production build · new modules marked <span class="pill new">NEW</span></span></header>
+  <svg viewBox="0 0 1060 520" width="100%" style="flex:1" role="img" aria-label="ProofPrep system architecture">
+    <defs>
+      <marker id="a2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#5b6475"/></marker>
+    </defs>
+    <!-- Columns -->
+    <rect x="10" y="10" width="230" height="500" rx="12" fill="#eef1f7" stroke="#c9d1e3"/>
+    <text x="125" y="34" text-anchor="middle" font-weight="700" font-size="14" fill="#1b2a4a">CLIENT (Browser)</text>
+    <rect x="270" y="10" width="520" height="500" rx="12" fill="#ffffff" stroke="#1b2a4a" stroke-width="1.5"/>
+    <text x="530" y="34" text-anchor="middle" font-weight="700" font-size="14" fill="#1b2a4a">VERCEL · Next.js 16 (App Router, Node 24, Fluid Compute)</text>
+    <rect x="820" y="10" width="230" height="500" rx="12" fill="#eef1f7" stroke="#c9d1e3"/>
+    <text x="935" y="34" text-anchor="middle" font-weight="700" font-size="14" fill="#1b2a4a">EXTERNAL SERVICES</text>
+
+    <!-- Client boxes -->
+    <g font-size="11.5">
+      <rect x="25" y="50" width="200" height="62" rx="8" fill="#fff" stroke="#c9d1e3"/>
+      <text x="125" y="72" text-anchor="middle" font-weight="600">React 19 pages + shadcn/ui</text>
+      <text x="125" y="90" text-anchor="middle" fill="#5b6475" font-size="10">Home · Skill Gap · Roadmap · Progress</text>
+      <text x="125" y="104" text-anchor="middle" fill="#5b6475" font-size="10">Mock Interview · Projects · Readiness</text>
+
+      <rect x="25" y="122" width="200" height="50" rx="8" fill="#fff" stroke="#c9d1e3"/>
+      <text x="125" y="143" text-anchor="middle" font-weight="600">Pyodide in a Web Worker</text>
+      <text x="125" y="160" text-anchor="middle" fill="#5b6475" font-size="10">Runs Python/JS tests in the browser</text>
+
+      <rect x="25" y="182" width="200" height="50" rx="8" fill="#fff" stroke="#c9d1e3"/>
+      <text x="125" y="203" text-anchor="middle" font-weight="600">Web Speech API</text>
+      <text x="125" y="220" text-anchor="middle" fill="#5b6475" font-size="10">Spoken answers → live transcript</text>
+
+      <rect x="25" y="242" width="200" height="50" rx="8" fill="#fbefeb" stroke="#b5452b"/>
+      <text x="125" y="263" text-anchor="middle" font-weight="600">MediaRecorder <tspan fill="#b5452b" font-size="9.5">NEW</tspan></text>
+      <text x="125" y="280" text-anchor="middle" fill="#5b6475" font-size="10">Audio / video speaking practice</text>
+
+      <rect x="25" y="302" width="200" height="50" rx="8" fill="#fff" stroke="#c9d1e3"/>
+      <text x="125" y="323" text-anchor="middle" font-weight="600">Recharts</text>
+      <text x="125" y="340" text-anchor="middle" fill="#5b6475" font-size="10">Readiness &amp; category trends</text>
+
+      <rect x="25" y="362" width="200" height="50" rx="8" fill="#fff" stroke="#c9d1e3"/>
+      <text x="125" y="383" text-anchor="middle" font-weight="600">Firebase Auth (Google)</text>
+      <text x="125" y="400" text-anchor="middle" fill="#5b6475" font-size="10">ID token → POST /api/auth/session</text>
+
+      <rect x="25" y="422" width="200" height="74" rx="8" fill="#fff" stroke="#c9d1e3" stroke-dasharray="4 3"/>
+      <text x="125" y="443" text-anchor="middle" font-weight="600">Never sees</text>
+      <text x="125" y="460" text-anchor="middle" fill="#5b6475" font-size="10">answer keys · hidden tests</text>
+      <text x="125" y="474" text-anchor="middle" fill="#5b6475" font-size="10">API keys · other users' data</text>
+      <text x="125" y="488" text-anchor="middle" fill="#5b6475" font-size="10">Firestore write access</text>
+    </g>
+
+    <!-- Server: proxy -->
+    <g font-size="11.5">
+      <rect x="290" y="50" width="480" height="46" rx="8" fill="#1b2a4a"/>
+      <text x="530" y="70" text-anchor="middle" font-weight="700" fill="#fff">proxy.ts · session-cookie gate</text>
+      <text x="530" y="86" text-anchor="middle" fill="#c9d1e3" font-size="10">new → onboarding · partial → resume step · done → /home · admin → /admin (NEW)</text>
+
+      <rect x="290" y="108" width="480" height="66" rx="8" fill="#eef1f7" stroke="#c9d1e3"/>
+      <text x="530" y="127" text-anchor="middle" font-weight="700" fill="#1b2a4a">API routes (app/api/*) · withUser() / requireAdmin()</text>
+      <text x="530" y="146" text-anchor="middle" fill="#5b6475" font-size="10">assessment · grade · practice · coding · interview · mock · projects · roadmap · skill-gap · llm/[promptId]</text>
+      <text x="530" y="163" text-anchor="middle" fill="#b5452b" font-size="10">NEW: /api/admin/* · /api/experiences · /api/speaking · streak on every practice submit</text>
+
+      <rect x="290" y="186" width="232" height="128" rx="8" fill="#fff" stroke="#c9d1e3"/>
+      <text x="406" y="206" text-anchor="middle" font-weight="700">lib/server · services</text>
+      <text x="300" y="226" font-size="10" fill="#5b6475">• pipeline.ts: grade → classify →</text>
+      <text x="300" y="240" font-size="10" fill="#5b6475">   mistakes → mastery → readiness</text>
+      <text x="300" y="256" font-size="10" fill="#5b6475">• github.ts: repo snapshot (8 files)</text>
+      <text x="300" y="272" font-size="10" fill="#5b6475">• roadmap · skillGap · coding</text>
+      <text x="300" y="288" font-size="10" fill="#b5452b">• admin · experiences · streak (NEW)</text>
+      <text x="300" y="304" font-size="10" fill="#5b6475">• tryLlm(): AI with code fallbacks</text>
+
+      <rect x="538" y="186" width="232" height="128" rx="8" fill="#fff" stroke="#c9d1e3"/>
+      <text x="654" y="206" text-anchor="middle" font-weight="700">lib/engine · pure logic</text>
+      <text x="548" y="226" font-size="10" fill="#5b6475">• readiness.ts: weighted formula</text>
+      <text x="548" y="242" font-size="10" fill="#5b6475">• mastery.ts: learning-rate update</text>
+      <text x="548" y="258" font-size="10" fill="#5b6475">• classifierRules.ts: mistake rules</text>
+      <text x="548" y="274" font-size="10" fill="#5b6475">• comm.ts: WPM, filler words</text>
+      <text x="548" y="290" font-size="10" fill="#b5452b">• streak.ts: IST day streaks (NEW)</text>
+      <text x="548" y="306" font-size="10" fill="#1f7a6d">All unit-tested, no I/O</text>
+
+      <rect x="290" y="326" width="232" height="104" rx="8" fill="#fbf3e2" stroke="#ecd9ac"/>
+      <text x="406" y="346" text-anchor="middle" font-weight="700">lib/llm · AI layer</text>
+      <text x="300" y="366" font-size="10" fill="#5b6475">• call.ts: one entry point</text>
+      <text x="300" y="382" font-size="10" fill="#5b6475">• forced structured output (tools/JSON)</text>
+      <text x="300" y="398" font-size="10" fill="#5b6475">• Zod validate → retry with errors</text>
+      <text x="300" y="414" font-size="10" fill="#5b6475">• 11 prompts (+ P10 insights NEW)</text>
+
+      <rect x="538" y="326" width="232" height="104" rx="8" fill="#e8f4f2" stroke="#c3e1dc"/>
+      <text x="654" y="346" text-anchor="middle" font-weight="700">lib/data · repository</text>
+      <text x="548" y="366" font-size="10" fill="#5b6475">• Firebase Admin SDK only</text>
+      <text x="548" y="382" font-size="10" fill="#5b6475">• every read Zod-validated</text>
+      <text x="548" y="398" font-size="10" fill="#5b6475">• typed per-collection helpers</text>
+      <text x="548" y="414" font-size="10" fill="#5b6475">• batched writes (450/batch)</text>
+
+      <rect x="290" y="442" width="480" height="54" rx="8" fill="#fff" stroke="#c9d1e3" stroke-dasharray="4 3"/>
+      <text x="530" y="462" text-anchor="middle" font-weight="700">lib/schemas · Zod contracts shared by routes, services, AI outputs and DB</text>
+      <text x="530" y="480" text-anchor="middle" fill="#5b6475" font-size="10">One source of truth for types → TypeScript strict, compile-time and run-time checks</text>
+    </g>
+
+    <!-- External -->
+    <g font-size="11.5">
+      <rect x="835" y="50" width="200" height="88" rx="8" fill="#e8f4f2" stroke="#1f7a6d"/>
+      <text x="935" y="72" text-anchor="middle" font-weight="700">Cloud Firestore</text>
+      <text x="935" y="90" text-anchor="middle" fill="#5b6475" font-size="10">catalog: skills, companies,</text>
+      <text x="935" y="104" text-anchor="middle" fill="#5b6475" font-size="10">questions, problems, prompts</text>
+      <text x="935" y="118" text-anchor="middle" fill="#5b6475" font-size="10">users/{uid}/… 14 sub-collections</text>
+      <text x="935" y="132" text-anchor="middle" fill="#b5452b" font-size="10">NEW: admins, experiences, auditLog</text>
+
+      <rect x="835" y="150" width="200" height="56" rx="8" fill="#fff" stroke="#c9d1e3"/>
+      <text x="935" y="172" text-anchor="middle" font-weight="700">Firebase Auth</text>
+      <text x="935" y="190" text-anchor="middle" fill="#5b6475" font-size="10">verify ID token · session cookie</text>
+
+      <rect x="835" y="218" width="200" height="70" rx="8" fill="#fbf3e2" stroke="#c98a12"/>
+      <text x="935" y="240" text-anchor="middle" font-weight="700">LLM providers</text>
+      <text x="935" y="258" text-anchor="middle" fill="#5b6475" font-size="10">Google Gemini 2.5 Flash</text>
+      <text x="935" y="272" text-anchor="middle" fill="#5b6475" font-size="10">Anthropic Claude (switchable)</text>
+
+      <rect x="835" y="300" width="200" height="56" rx="8" fill="#fff" stroke="#c9d1e3"/>
+      <text x="935" y="322" text-anchor="middle" font-weight="700">GitHub REST API</text>
+      <text x="935" y="340" text-anchor="middle" fill="#5b6475" font-size="10">public repos via Octokit</text>
+
+      <rect x="835" y="368" width="200" height="56" rx="8" fill="#fff" stroke="#c9d1e3"/>
+      <text x="935" y="390" text-anchor="middle" font-weight="700">Firebase Storage</text>
+      <text x="935" y="408" text-anchor="middle" fill="#5b6475" font-size="10">resume PDFs (optional)</text>
+
+      <rect x="835" y="436" width="200" height="60" rx="8" fill="#eef1f7" stroke="#c9d1e3"/>
+      <text x="935" y="458" text-anchor="middle" font-weight="700">Vercel platform</text>
+      <text x="935" y="476" text-anchor="middle" fill="#5b6475" font-size="10">Git deploys · previews · env vars</text>
+      <text x="935" y="490" text-anchor="middle" fill="#5b6475" font-size="10">CDN · function logs</text>
+    </g>
+
+    <!-- Arrows -->
+    <g stroke="#5b6475" stroke-width="1.6" fill="none" marker-end="url(#a2)">
+      <path d="M225 80 L288 74"/>
+      <path d="M225 147 L288 140"/>
+      <path d="M225 387 C 255 387, 255 160, 288 150"/>
+      <path d="M790 94 L833 94"/>
+      <path d="M790 178 L833 178"/>
+      <path d="M790 253 L833 253"/>
+      <path d="M790 328 L833 328"/>
+      <path d="M790 396 L833 396"/>
+    </g>
+    <g font-size="9.5" fill="#5b6475">
+      <text x="236" y="70">HTTPS</text>
+      <text x="236" y="140">JSON</text>
+    </g>
+  </svg>
+  <div class="grid g3" style="font-size:9.5pt">
+    <div class="card"><b>Trust boundary.</b> The browser only reads; every write goes through an API route using the Admin SDK. Firestore rules allow own-data reads only, so students can't edit their scores.</div>
+    <div class="card"><b>Answer keys stay server-side.</b> Clients receive <code>PublicQuestion</code> (no correct index). Grading, hidden tests and AI keys exist only on the server.</div>
+    <div class="card"><b>Graceful degradation.</b> If the AI is down, rules classify mistakes, a deterministic rotation builds the roadmap and a keyword heuristic scores communication.</div>
+  </div>
+  <footer><span>ProofPrep · System architecture</span><span>2 / 6</span></footer>
+</section>
+
+<!-- ============ PAGE 3: PIPELINE + AI ============ -->
+<section class="page">
+  <header class="bar"><h1>Core pipeline &amp; AI layer</h1><span class="tag">How one answered set turns into a new readiness score</span></header>
+  <svg viewBox="0 0 1060 150" width="100%" role="img" aria-label="Processing pipeline">
+    <defs><marker id="a3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1b2a4a"/></marker></defs>
+    <g font-size="11.5" text-anchor="middle">
+      <rect x="5" y="20" width="120" height="70" rx="8" fill="#eef1f7" stroke="#c9d1e3"/><text x="65" y="48" font-weight="700">Submit</text><text x="65" y="66" font-size="9.5" fill="#5b6475">answers + time</text><text x="65" y="79" font-size="9.5" fill="#5b6475">+ confidence</text>
+      <rect x="150" y="20" width="120" height="70" rx="8" fill="#fff" stroke="#c9d1e3"/><text x="210" y="48" font-weight="700">Grade</text><text x="210" y="66" font-size="9.5" fill="#5b6475">server-side key</text><text x="210" y="79" font-size="9.5" fill="#5b6475">→ attempts</text>
+      <rect x="295" y="20" width="135" height="70" rx="8" fill="#fbefeb" stroke="#b5452b"/><text x="362" y="48" font-weight="700">Classify</text><text x="362" y="66" font-size="9.5" fill="#5b6475">rules first,</text><text x="362" y="79" font-size="9.5" fill="#5b6475">P4 for the rest</text>
+      <rect x="455" y="20" width="120" height="70" rx="8" fill="#fff" stroke="#c9d1e3"/><text x="515" y="48" font-weight="700">Mistakes</text><text x="515" y="66" font-size="9.5" fill="#5b6475">concept / applic.</text><text x="515" y="79" font-size="9.5" fill="#5b6475">careless / overconf.</text>
+      <rect x="600" y="20" width="120" height="70" rx="8" fill="#fff" stroke="#c9d1e3"/><text x="660" y="48" font-weight="700">Mastery</text><text x="660" y="66" font-size="9.5" fill="#5b6475">per skill,</text><text x="660" y="79" font-size="9.5" fill="#5b6475">difficulty-aware</text>
+      <rect x="745" y="20" width="120" height="70" rx="8" fill="#e8f4f2" stroke="#1f7a6d"/><text x="805" y="48" font-weight="700">Comm (P8)</text><text x="805" y="66" font-size="9.5" fill="#5b6475">structure, clarity</text><text x="805" y="79" font-size="9.5" fill="#5b6475">relevance, length</text>
+      <rect x="890" y="20" width="165" height="70" rx="8" fill="#1b2a4a"/><text x="972" y="48" font-weight="700" fill="#fff">Readiness</text><text x="972" y="66" font-size="9.5" fill="#c9d1e3">per company snapshot</text><text x="972" y="79" font-size="9.5" fill="#c9d1e3">+ streak update (NEW)</text>
+    </g>
+    <g stroke="#1b2a4a" stroke-width="1.8" marker-end="url(#a3)">
+      <line x1="125" y1="55" x2="148" y2="55"/><line x1="270" y1="55" x2="293" y2="55"/><line x1="430" y1="55" x2="453" y2="55"/>
+      <line x1="575" y1="55" x2="598" y2="55"/><line x1="720" y1="55" x2="743" y2="55"/><line x1="865" y1="55" x2="888" y2="55"/>
+    </g>
+    <path d="M 972 92 C 972 140, 65 140, 65 94" fill="none" stroke="#b5452b" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a3)"/>
+    <text x="520" y="138" text-anchor="middle" font-size="10.5" fill="#b5452b">Roadmap (P5) prescribes by mistake type → concept: learn · application: mixed drill · careless: timed drill · overconfident: calibration drill</text>
+  </svg>
+  <div class="grid" style="grid-template-columns: 1.55fr 1fr; flex:1">
+    <div class="card">
+      <h2>AI prompts · every call validated against a Zod schema</h2>
+      <table>
+        <tr><th>ID</th><th>Purpose</th><th>Fallback without AI</th></tr>
+        <tr><td class="mono">P1</td><td>Resume PDF → projects + checkable claims</td><td>error shown</td></tr>
+        <tr><td class="mono">P2</td><td>README → claims (GitHub-only projects)</td><td>error shown</td></tr>
+        <tr><td class="mono">P3</td><td>Claims vs code → verdict, evidence file, interview hook</td><td>"unverified"</td></tr>
+        <tr><td class="mono">P4</td><td>Ambiguous wrong answers → mistake type</td><td>rules + "concept"</td></tr>
+        <tr><td class="mono">P5</td><td>Sequences the code-computed time budget (2 weeks)</td><td>deterministic rotation</td></tr>
+        <tr><td class="mono">P6 / P7</td><td>Project-defense interviewer · answer evaluator</td><td>error shown</td></tr>
+        <tr><td class="mono">P8 / P9</td><td>Communication scorer · re-record comparison</td><td>keyword heuristic</td></tr>
+        <tr><td class="mono">P-GAP</td><td>Must-learn / should-have per company</td><td>error shown</td></tr>
+        <tr><td class="mono">P-CODE</td><td>Code review: correctness, complexity, edge cases</td><td>error shown</td></tr>
+        <tr><td class="mono">P10 <span class="pill new">NEW</span></td><td>Senior interview experiences → per-company insights</td><td>raw approved list</td></tr>
+      </table>
+    </div>
+    <div class="grid" style="gap:3mm">
+      <div class="card amber">
+        <h2>Reliability of the AI layer</h2>
+        <ul>
+          <li><b>Forced structured output:</b> tool use on Claude, JSON schema on Gemini.</li>
+          <li><b>Validate → retry once</b> with the exact validation errors fed back.</li>
+          <li><b>Model fallback:</b> Gemini retries with backoff, then a fallback model.</li>
+          <li><b>Prompt-injection guard:</b> resumes, READMEs and answers are wrapped as untrusted data.</li>
+          <li><b>Structured logs</b> per attempt: prompt, model, latency, outcome.</li>
+        </ul>
+      </div>
+      <div class="card navy">
+        <h2>Readiness formula (transparent)</h2>
+        <div class="formula">Readiness<sub>c</sub> = Σ<sub>k</sub> w<sub>ck</sub> · min(1, S<sub>k</sub> / B<sub>ck</sub>) · 100</div>
+        <p style="font-size:9pt">k ∈ aptitude, DSA, CS, projects, communication. w = company weight, B = company bar.
+        Mastery: m ← m + (0.15 + 0.05·d)(outcome − m). Shown with arithmetic on screen.</p>
+      </div>
+    </div>
+  </div>
+  <footer><span>ProofPrep · Pipeline &amp; AI</span><span>3 / 6</span></footer>
+</section>
+
+<!-- ============ PAGE 4: DATA ============ -->
+<section class="page">
+  <header class="bar"><h1>Data model, datasets &amp; security</h1><span class="tag">Firestore · Zod-validated on every read</span></header>
+  <div class="grid" style="grid-template-columns: 1.15fr 1fr; flex:1">
+    <div class="card">
+      <h2>Firestore collections</h2>
+      <table>
+        <tr><th>Collection</th><th>Holds</th><th>Access</th></tr>
+        <tr><td class="mono">skills, companies</td><td>25 skills; 5 companies with weights + bars</td><td>public read</td></tr>
+        <tr><td class="mono">questions</td><td>MCQs with answer key + misconception tag per option</td><td>server only</td></tr>
+        <tr><td class="mono">codingProblems</td><td>interview problems with hidden tests</td><td>server only</td></tr>
+        <tr><td class="mono">practiceProblems, commPrompts</td><td>daily coding classics; speaking topics</td><td>public read</td></tr>
+        <tr><td class="mono">users/{uid}</td><td>profile, onboarding step, latest readiness</td><td>own read</td></tr>
+        <tr><td class="mono">users/{uid}/…</td><td>attempts, mistakes, skillStates, roadmaps, tasks, projects, interviewSessions, commAttempts, mockInterviews, codingSubmissions, readinessSnapshots, categoryScores, skillGapReports, assessments</td><td>own read</td></tr>
+        <tr><td class="mono">admins/{email} <span class="pill new">NEW</span></td><td>role, addedBy, addedAt</td><td>server only</td></tr>
+        <tr><td class="mono">experiences <span class="pill new">NEW</span></td><td>senior interview reports: company, rounds, questions, tips, status</td><td>server only</td></tr>
+        <tr><td class="mono">insights <span class="pill new">NEW</span></td><td>AI summary per company from approved experiences</td><td>public read</td></tr>
+        <tr><td class="mono">auditLog <span class="pill new">NEW</span></td><td>every admin action: who, what, when</td><td>server only</td></tr>
+      </table>
+    </div>
+    <div class="grid" style="gap:3mm; align-content:start">
+      <div class="card teal">
+        <h2>Datasets (seed content, version-controlled)</h2>
+        <div class="grid g3" style="gap:2mm">
+          <div class="kpi"><b>62</b><span>tagged MCQs</span></div>
+          <div class="kpi"><b>37</b><span>coding classics</span></div>
+          <div class="kpi"><b>32</b><span>coding patterns</span></div>
+          <div class="kpi"><b>25</b><span>skills</span></div>
+          <div class="kpi"><b>10</b><span>speaking prompts</span></div>
+          <div class="kpi"><b>5</b><span>company models</span></div>
+        </div>
+        <p style="font-size:9pt">Problems are restated in our own words with a link to the original (LeetCode, Codeforces, HackerRank). Every wrong option carries a misconception tag, which feeds mistake diagnosis. Senior-contributed experiences (NEW) grow the dataset from real campus drives.</p>
+      </div>
+      <div class="card navy">
+        <h2>Security model</h2>
+        <ul>
+          <li>Google sign-in → <b>httpOnly, secure, SameSite</b> session cookie (5 days).</li>
+          <li>Every route checks the session; request bodies validated with Zod.</li>
+          <li>Errors mapped to safe JSON, no stack traces leak.</li>
+          <li>Uploads limited to PDF, 5 MB. GitHub: public, non-fork repos only.</li>
+          <li><b>Role-based access (NEW):</b> student · senior · admin · super-admin, checked on the server for every admin route.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <footer><span>ProofPrep · Data &amp; security</span><span>4 / 6</span></footer>
+</section>
+
+<!-- ============ PAGE 5: NEW FEATURES ============ -->
+<section class="page">
+  <header class="bar"><h1>Version 2: four new modules</h1><span class="tag">Designed for the Grand Product Expo, 17 Dec 2026</span></header>
+  <div class="grid g2" style="flex:1">
+    <div class="card rust">
+      <h2>1 · Admin console &amp; role-based access</h2>
+      <svg viewBox="0 0 470 92" width="100%" role="img" aria-label="Admin roles">
+        <g font-size="11" text-anchor="middle">
+          <rect x="2" y="8" width="140" height="44" rx="7" fill="#b5452b"/><text x="72" y="27" fill="#fff" font-weight="700">Super-admin</text><text x="72" y="43" fill="#fbefeb" font-size="9.5">email in server env</text>
+          <rect x="165" y="8" width="140" height="44" rx="7" fill="#fff" stroke="#b5452b"/><text x="235" y="27" font-weight="700">Admin</text><text x="235" y="43" fill="#5b6475" font-size="9.5">admins/{email}</text>
+          <rect x="328" y="8" width="140" height="44" rx="7" fill="#fff" stroke="#c9d1e3"/><text x="398" y="27" font-weight="700">Student / Senior</text><text x="398" y="43" fill="#5b6475" font-size="9.5">default role</text>
+          <text x="153" y="76" font-size="9.5" fill="#b5452b">adds / removes admins</text>
+          <text x="316" y="76" font-size="9.5" fill="#5b6475">views, moderates</text>
+        </g>
+        <g stroke="#b5452b" stroke-width="1.5" fill="none"><path d="M142 30 L163 30"/><path d="M305 30 L326 30"/></g>
+      </svg>
+      <ul>
+        <li><b>Bootstrap:</b> your Gmail is set in <code>SUPER_ADMIN_EMAILS</code> on Vercel, so the owner can never be locked out or removed from the UI.</li>
+        <li><b>Manage admins:</b> super-admins add or remove admins by Gmail. Takes effect on that person's next request.</li>
+        <li><b>Dashboard:</b> total enrolled, active in last 7 days, onboarding funnel, students vs seniors, average readiness per company, streak leaders.</li>
+        <li><b>User directory:</b> search by name or email; see year, target companies, readiness, streak, last active.</li>
+        <li><b>Moderation:</b> approve or reject senior experiences before students see them.</li>
+        <li><b>Audit log</b> of every admin action; checks run on the server (<code>requireAdmin()</code>), never just hidden buttons.</li>
+      </ul>
+    </div>
+    <div class="grid" style="gap:3mm">
+      <div class="card amber">
+        <h2>2 · Senior insights (4th-year &amp; placed students)</h2>
+        <ul>
+          <li>Onboarding asks <b>year of study</b>. 4th-years and alumni get a <b>Share your interview</b> page.</li>
+          <li>Form: company, role, date, each round (type + questions asked), difficulty, outcome, tips.</li>
+          <li>Admin approves → <b>P10</b> builds a per-company summary: round pattern, most-asked topics, sample questions.</li>
+          <li>Students see <b>Interview Insights</b> for their target companies. These are real questions from their own campus.</li>
+        </ul>
+        <svg viewBox="0 0 560 70" width="100%" style="margin-top:2mm" role="img" aria-label="Senior insights flow">
+          <defs><marker id="a5" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#c98a12"/></marker></defs>
+          <g font-size="11" text-anchor="middle">
+            <rect x="2" y="12" width="118" height="46" rx="7" fill="#fff" stroke="#c98a12"/><text x="61" y="32" font-weight="700">Senior shares</text><text x="61" y="48" font-size="9.5" fill="#5b6475">rounds + questions</text>
+            <rect x="148" y="12" width="118" height="46" rx="7" fill="#fff" stroke="#c98a12"/><text x="207" y="32" font-weight="700">Admin approves</text><text x="207" y="48" font-size="9.5" fill="#5b6475">moderation queue</text>
+            <rect x="294" y="12" width="118" height="46" rx="7" fill="#fff" stroke="#c98a12"/><text x="353" y="32" font-weight="700">P10 summarises</text><text x="353" y="48" font-size="9.5" fill="#5b6475">topics, patterns</text>
+            <rect x="440" y="12" width="118" height="46" rx="7" fill="#c98a12"/><text x="499" y="32" font-weight="700" fill="#fff">Juniors prepare</text><text x="499" y="48" font-size="9.5" fill="#fbf3e2">company insights</text>
+          </g>
+          <g stroke="#c98a12" stroke-width="1.6" marker-end="url(#a5)"><line x1="120" y1="35" x2="146" y2="35"/><line x1="266" y1="35" x2="292" y2="35"/><line x1="412" y1="35" x2="438" y2="35"/></g>
+        </svg>
+      </div>
+      <div class="grid g2" style="gap:3mm">
+        <div class="card teal">
+          <h2>3 · Daily streak</h2>
+          <ul>
+            <li>Any coding, drill or speaking submission counts for the day (India time).</li>
+            <li>Current and longest streak on Home and Daily Practice; resets after a missed day.</li>
+            <li>Pure, unit-tested <code>streak.ts</code>; updated in a transaction.</li>
+          </ul>
+        </div>
+        <div class="card violet">
+          <h2>4 · Speaking practice</h2>
+          <ul>
+            <li>New <b>Speaking</b> tab: a daily topic, record audio or video in the browser.</li>
+            <li>Live transcript → pace, fillers, structure, clarity scored (P8) with a rewritten answer.</li>
+            <li>Playback for self-review; past attempts tracked over time.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer><span>ProofPrep · Version 2 modules</span><span>5 / 6</span></footer>
+</section>
+
+<!-- ============ PAGE 6: TRL + QUALITY + PITCH ============ -->
+<section class="page">
+  <header class="bar"><h1>Readiness level, quality gates &amp; pitch</h1><span class="tag">TRL 3 → TRL 6 validation</span></header>
+  <div class="card">
+    <h2>Technology Readiness Level</h2>
+    <div class="trl">
+      <div class="done"><b>1</b>Principles</div><div class="done"><b>2</b>Concept</div><div class="done"><b>3</b>Proof of concept</div>
+      <div class="done"><b>4</b>Lab validated</div><div class="now"><b>5</b>Validated in relevant env.</div><div class="next"><b>6</b>Demo in real env.</div>
+      <div><b>7</b>Pilot</div><div><b>8</b>Qualified</div><div><b>9</b>Proven</div>
+    </div>
+    <p style="font-size:9.5pt"><b>Now TRL 5:</b> deployed on Vercel with real Google sign-in, real Firestore, live AI and a seeded demo account; the full loop is tested end-to-end against real Firestore.
+    <b>Target TRL 6 by 17 Dec:</b> v2 modules live and a pilot with CIT students and seniors, with readiness changes measured over time.</p>
+  </div>
+  <div class="grid g3" style="flex:1">
+    <div class="card teal">
+      <h2>API stability &amp; quality gates</h2>
+      <ul>
+        <li><b>46 unit tests</b>: readiness formula, mastery, mistake rules, routing, output comparison.</li>
+        <li><b>End-to-end test</b>: full loop with a throwaway user on real Firestore.</li>
+        <li><b>TypeScript strict</b> + ESLint + Prettier: 0 errors.</li>
+        <li>Zod on every request, every AI output, every DB read.</li>
+        <li>Consistent JSON errors (400 / 401 / 404 / 503), never a stack trace.</li>
+        <li>Planned: per-user rate limits on AI routes, demo account reset per session.</li>
+      </ul>
+    </div>
+    <div class="card navy">
+      <h2>Tech stack</h2>
+      <table>
+        <tr><td><b>Frontend</b></td><td>Next.js 16, React 19, Tailwind 4, shadcn/ui, Recharts</td></tr>
+        <tr><td><b>Backend</b></td><td>Next.js API routes on Vercel (Node 24)</td></tr>
+        <tr><td><b>Data</b></td><td>Cloud Firestore, Firebase Admin SDK</td></tr>
+        <tr><td><b>Auth</b></td><td>Firebase Auth (Google) + session cookies</td></tr>
+        <tr><td><b>AI</b></td><td>Gemini 2.5 Flash / Claude, Zod structured output</td></tr>
+        <tr><td><b>In-browser</b></td><td>Pyodide, Web Speech API, MediaRecorder</td></tr>
+        <tr><td><b>Integrations</b></td><td>GitHub REST (Octokit)</td></tr>
+      </table>
+    </div>
+    <div class="card rust">
+      <h2>3-minute pitch outline</h2>
+      <ol style="margin:0;padding-left:5mm">
+        <li><b>0:00 Problem.</b> Students practise blind: no company-specific score, no "why".</li>
+        <li><b>0:30 Loop.</b> Diagnose → Target → Practise → Re-measure.</li>
+        <li><b>1:00 Demo 1.</b> Wrong answer → "overconfident concept gap" → roadmap task.</li>
+        <li><b>1:40 Demo 2.</b> Resume claim marked unsupported, with the file as evidence.</li>
+        <li><b>2:15 Seniors &amp; admin.</b> Campus knowledge flows from seniors to juniors, moderated.</li>
+        <li><b>2:40 Ask.</b> Pilot across CIT departments; scale to TN colleges via iTNT.</li>
+      </ol>
+    </div>
+  </div>
+  <footer><span>ProofPrep · VentureQuest 2026</span><span>6 / 6</span></footer>
+</section>
+
+</body>
+</html>

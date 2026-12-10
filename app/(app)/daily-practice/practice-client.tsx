@@ -9,6 +9,7 @@ import type { PublicQ, QuizSubmission, SessionResultView } from "@/components/qu
 type PracticeSection = { id: string; label: string; questions: PublicQ[] };
 import { Button } from "@/components/ui/button";
 import { api, errorMessage } from "@/lib/client/api";
+import { notifyPractised } from "@/lib/client/events";
 
 export function PracticeClient() {
   const [sections, setSections] = useState<PracticeSection[] | null>(null);
@@ -71,6 +72,7 @@ export function PracticeClient() {
         body: { answers: s.mcq },
       }),
     );
+    notifyPractised();
     window.scrollTo({ top: 0 });
   }
 

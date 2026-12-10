@@ -1,6 +1,7 @@
 // users/{uid} and readiness shapes (PLAN.md Sections 3 and 5).
 import { z } from "zod";
 import { componentRecord, Score100Schema, TimestampSchema } from "./common.ts";
+import { StreakSchema, YearOfStudySchema } from "./v2.ts";
 
 export const DEFAULT_HOURS_PER_DAY = 2;
 export const MAX_TARGET_COMPANIES = 3;
@@ -39,6 +40,8 @@ export const ProfileSchema = z.object({
   hoursPerDay: z.number().min(0.5).max(16),
   links: ProfileLinksSchema,
   resume: ResumeRefSchema.optional(),
+  /** v2: decides who can share interview experiences (4th year and alumni). */
+  yearOfStudy: YearOfStudySchema.optional(),
 });
 export type Profile = z.infer<typeof ProfileSchema>;
 
@@ -77,5 +80,7 @@ export const UserSchema = z.object({
   /** Latest readiness per companyId, denormalised for a cheap Home read. */
   readiness: z.record(z.string(), CompanyReadinessSchema),
   activeRoadmapId: z.string().optional(),
+  /** v2: daily practice streak. */
+  streak: StreakSchema.optional(),
 });
 export type User = z.infer<typeof UserSchema>;

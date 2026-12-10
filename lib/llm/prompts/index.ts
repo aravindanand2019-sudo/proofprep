@@ -2,6 +2,8 @@
 import type { RenderedPrompt } from "../types.ts";
 import { pCode } from "./p-code.ts";
 import { pGap } from "./p-gap.ts";
+import { pTranscribe } from "./p-transcribe.ts";
+import { p10Insights } from "./p10-insights.ts";
 import { p1ResumeParser } from "./p1-resume-parser.ts";
 import { p2ClaimExtractor } from "./p2-claim-extractor.ts";
 import { p3RepoAnalyzer } from "./p3-repo-analyzer.ts";
@@ -24,6 +26,8 @@ export const prompts = {
   "p9-rerecord-compare": p9ReRecordCompare,
   "p-gap": pGap,
   "p-code": pCode,
+  "p10-insights": p10Insights,
+  "p-transcribe": pTranscribe,
 } satisfies Record<string, (input: never) => RenderedPrompt>;
 
 export type PromptId = keyof typeof prompts;

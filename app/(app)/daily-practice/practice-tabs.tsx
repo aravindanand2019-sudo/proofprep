@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { CodingWorkspace } from "@/components/coding/coding-workspace";
 import { PracticeClient } from "./practice-client";
+import { SpeakingPractice } from "./speaking-practice";
 
 const TABS = [
   { id: "coding", label: "Daily coding" },
   { id: "drill", label: "Concept drill (MCQ)" },
+  { id: "speaking", label: "Speaking" },
 ] as const;
 
 export function PracticeTabs() {
@@ -30,7 +32,9 @@ export function PracticeTabs() {
           </button>
         ))}
       </div>
-      {tab === "coding" ? <CodingWorkspace /> : <PracticeClient />}
+      {tab === "coding" && <CodingWorkspace />}
+      {tab === "drill" && <PracticeClient />}
+      {tab === "speaking" && <SpeakingPractice />}
     </div>
   );
 }

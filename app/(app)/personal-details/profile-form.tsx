@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, errorMessage } from "@/lib/client/api";
 import { ROLE_SUGGESTIONS } from "@/lib/onboarding";
-import { MAX_TARGET_COMPANIES } from "@/lib/schemas";
+import { MAX_TARGET_COMPANIES, YEAR_LABELS, type YearOfStudy } from "@/lib/schemas";
 
 type Values = {
   name: string;
@@ -17,6 +17,7 @@ type Values = {
   targetCompanies: string[];
   placementDate: string;
   hoursPerDay: number;
+  yearOfStudy: YearOfStudy | "";
 };
 
 export function ProfileForm({
@@ -59,6 +60,7 @@ export function ProfileForm({
           targetCompanies: v.targetCompanies,
           placementDate: v.placementDate,
           hoursPerDay: v.hoursPerDay,
+          yearOfStudy: v.yearOfStudy || undefined,
         },
       });
       setSaved(true);
@@ -79,6 +81,25 @@ export function ProfileForm({
       <div className="grid gap-2">
         <Label htmlFor="email">Email</Label>
         <Input id="email" value={v.email} disabled />
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor="year">Year of study</Label>
+        <select
+          id="year"
+          value={v.yearOfStudy}
+          onChange={(e) => setV({ ...v, yearOfStudy: e.target.value as YearOfStudy | "" })}
+          className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+        >
+          <option value="">Select your year</option>
+          {(Object.keys(YEAR_LABELS) as YearOfStudy[]).map((y) => (
+            <option key={y} value={y}>
+              {YEAR_LABELS[y]}
+            </option>
+          ))}
+        </select>
+        <p className="text-muted-foreground text-xs">
+          4th-year and placed students can share interview experiences with juniors.
+        </p>
       </div>
       <div className="grid gap-2">
         <Label htmlFor="role">Target role</Label>

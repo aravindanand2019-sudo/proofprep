@@ -6,3 +6,4 @@ export * from "./projects.ts";
 export * from "./communication.ts";
 export * from "./prompts.ts";
 export * from "./extra.ts";
+export * from "./v2.ts";

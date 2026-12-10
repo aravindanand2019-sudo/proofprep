@@ -1,7 +1,7 @@
 // PUT: edit personal details (name, role, companies, placement date, hours per day).
 import { z } from "zod";
 import { getCompanies, updateProfile } from "@/lib/data";
-import { MAX_TARGET_COMPANIES } from "@/lib/schemas";
+import { MAX_TARGET_COMPANIES, YearOfStudySchema } from "@/lib/schemas";
 import { HttpError, parseBody, withUser } from "@/lib/server/api";
 
 const Body = z.object({
@@ -10,6 +10,7 @@ const Body = z.object({
   targetCompanies: z.array(z.string()).min(1).max(MAX_TARGET_COMPANIES),
   placementDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   hoursPerDay: z.number().min(0.5).max(16),
+  yearOfStudy: YearOfStudySchema.optional(),
 });
 
 export async function PUT(request: Request) {
@@ -26,6 +27,7 @@ export async function PUT(request: Request) {
         targetCompanies: [...new Set(body.targetCompanies)],
         placementDate: new Date(`${body.placementDate}T00:00:00Z`),
         hoursPerDay: body.hoursPerDay,
+        yearOfStudy: body.yearOfStudy,
       },
       { name: body.name },
     );
