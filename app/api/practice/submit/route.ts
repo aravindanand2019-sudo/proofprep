@@ -5,6 +5,7 @@ import { getMistakes, getQuestionsByIds, resolveMistakes } from "@/lib/data";
 import { parseBody, withUser } from "@/lib/server/api";
 import { processSession } from "@/lib/server/pipeline";
 import { McqAnswerBody } from "@/lib/server/schemas";
+import { safeRecordPractice, streakView } from "@/lib/server/streak";
 
 const Body = z.object({ answers: z.array(McqAnswerBody).min(1).max(20) });
 
@@ -26,6 +27,11 @@ export async function POST(request: Request) {
       if (m) toResolve.push(m.id);
     }
     await resolveMistakes(uid, toResolve);
-    return { ...result, resolvedMistakes: toResolve.length };
+    const streak = await safeRecordPractice(uid);
+    return {
+      ...result,
+      resolvedMistakes: toResolve.length,
+      streak: streak ? streakView(streak) : null,
+    };
   });
 }

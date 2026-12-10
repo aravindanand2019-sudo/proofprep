@@ -9,8 +9,11 @@ import {
   Gauge,
   Home,
   Link2,
+  Lightbulb,
   Map,
   MessagesSquare,
+  PenLine,
+  ShieldCheck,
   Target,
   User,
 } from "lucide-react";
@@ -29,10 +32,20 @@ export const NAV = [
   { href: "/daily-practice", label: "Daily Practice", icon: Dumbbell },
   { href: "/projects", label: "Projects", icon: FolderGit2 },
   { href: "/readiness", label: "Placement Readiness", icon: Gauge },
+  { href: "/insights", label: "Interview Insights", icon: Lightbulb },
   { href: "/connect", label: "Connect", icon: Link2 },
 ] as const;
 
-export function Sidebar({ name }: { name: string }) {
+const SENIOR_NAV = { href: "/share-interview", label: "Share Interview", icon: PenLine };
+const ADMIN_NAV = { href: "/admin", label: "Admin", icon: ShieldCheck };
+
+export type NavFlags = { isAdmin: boolean; isSenior: boolean };
+
+function navFor({ isAdmin, isSenior }: NavFlags) {
+  return [...NAV, ...(isSenior ? [SENIOR_NAV] : []), ...(isAdmin ? [ADMIN_NAV] : [])];
+}
+
+export function Sidebar({ name, flags }: { name: string; flags: NavFlags }) {
   const pathname = usePathname();
   return (
     <aside className="bg-muted/30 hidden w-60 shrink-0 flex-col border-r md:flex">
@@ -41,7 +54,7 @@ export function Sidebar({ name }: { name: string }) {
         ProofPrep
       </Link>
       <nav className="flex flex-1 flex-col gap-0.5 p-3 text-sm" aria-label="Main">
-        {NAV.map(({ href, label, icon: Icon }) => {
+        {navFor(flags).map(({ href, label, icon: Icon }) => {
           const active = pathname === href || pathname.startsWith(`${href}/`);
           return (
             <Link
@@ -66,14 +79,14 @@ export function Sidebar({ name }: { name: string }) {
   );
 }
 
-export function MobileNav() {
+export function MobileNav({ flags }: { flags: NavFlags }) {
   const pathname = usePathname();
   return (
     <nav
       className="flex gap-1 overflow-x-auto border-b px-3 py-2 text-sm md:hidden"
       aria-label="Main"
     >
-      {NAV.map(({ href, label }) => (
+      {navFor(flags).map(({ href, label }) => (
         <Link
           key={href}
           href={href}

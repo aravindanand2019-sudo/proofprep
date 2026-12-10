@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { api, errorMessage } from "@/lib/client/api";
+import { notifyPractised } from "@/lib/client/events";
 import {
   isRunnable,
   LANGUAGE_LABELS,
@@ -333,6 +334,7 @@ function Solver({ problem, onSolved }: { problem: Problem; onSolved: () => void 
         body: { problemId: problem.id, language: lang, code, tests },
       });
       setResult(res);
+      notifyPractised();
       if (res.solved) onSolved();
     } catch (err) {
       setSubmitError(errorMessage(err));

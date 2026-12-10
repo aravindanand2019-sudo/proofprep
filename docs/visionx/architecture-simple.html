@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ProofPrep Architecture</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: #14213d; font-family: "Segoe UI", Arial, sans-serif; }
+  .page { width: 297mm; height: 210mm; padding: 10mm 12mm; page-break-after: always; display: flex; flex-direction: column; }
+  .page:last-child { page-break-after: auto; }
+  h1 { margin: 0; font-size: 26pt; text-align: center; color: #1b2a4a; }
+  .sub { text-align: center; color: #5b6475; font-size: 12pt; margin: 1mm 0 3mm; }
+  svg { flex: 1; width: 100%; }
+  svg text { font-family: "Segoe UI", Arial, sans-serif; }
+  .notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; font-size: 10.5pt; }
+  .notes div { border-left: 4px solid #1b2a4a; padding: 1mm 3mm; }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: SIMPLE ARCHITECTURE (draw this on the chart) -->
+<section class="page">
+  <h1>ProofPrep: System Architecture</h1>
+  <div class="sub">4 layers · 7 boxes · simple enough to draw on a chart</div>
+  <svg viewBox="0 0 1000 560" role="img" aria-label="ProofPrep simple architecture">
+    <defs>
+      <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b2a4a"/></marker>
+    </defs>
+
+    <!-- Layer labels -->
+    <g font-size="15" font-weight="700" fill="#5b6475">
+      <text x="20" y="75">1. USERS</text>
+      <text x="20" y="215">2. FRONTEND</text>
+      <text x="20" y="345">3. BACKEND</text>
+      <text x="20" y="495">4. SERVICES</text>
+    </g>
+
+    <!-- Users -->
+    <g text-anchor="middle">
+      <rect x="230" y="35" width="170" height="70" rx="14" fill="#eef1f7" stroke="#1b2a4a" stroke-width="2.5"/>
+      <text x="315" y="67" font-size="22" font-weight="700">Student</text>
+      <text x="315" y="91" font-size="14" fill="#5b6475">practise &amp; improve</text>
+
+      <rect x="440" y="35" width="170" height="70" rx="14" fill="#fbf3e2" stroke="#c98a12" stroke-width="2.5"/>
+      <text x="525" y="67" font-size="22" font-weight="700">Senior</text>
+      <text x="525" y="91" font-size="14" fill="#5b6475">shares interviews</text>
+
+      <rect x="650" y="35" width="170" height="70" rx="14" fill="#fbefeb" stroke="#b5452b" stroke-width="2.5"/>
+      <text x="735" y="67" font-size="22" font-weight="700">Admin</text>
+      <text x="735" y="91" font-size="14" fill="#5b6475">manages &amp; approves</text>
+    </g>
+
+    <!-- Frontend -->
+    <g text-anchor="middle">
+      <rect x="230" y="170" width="590" height="80" rx="14" fill="#ffffff" stroke="#1b2a4a" stroke-width="2.5"/>
+      <text x="525" y="205" font-size="24" font-weight="700">Web App (Next.js + React)</text>
+      <text x="525" y="233" font-size="15" fill="#5b6475">Assessment · Daily Practice · Speaking · Mock Interview · Insights · Admin</text>
+    </g>
+
+    <!-- Backend -->
+    <rect x="215" y="292" width="620" height="135" rx="16" fill="none" stroke="#9aa3b5" stroke-width="2" stroke-dasharray="8 6"/>
+    <text x="822" y="418" text-anchor="end" font-size="14" font-weight="600" fill="#5b6475">Hosted on Vercel</text>
+    <g text-anchor="middle">
+      <rect x="230" y="305" width="280" height="90" rx="14" fill="#1b2a4a"/>
+      <text x="370" y="343" font-size="23" font-weight="700" fill="#fff">API Server</text>
+      <text x="370" y="370" font-size="15" fill="#c9d1e3">login check · roles · validation</text>
+
+      <rect x="540" y="305" width="280" height="90" rx="14" fill="#1f7a6d"/>
+      <text x="680" y="343" font-size="23" font-weight="700" fill="#fff">Scoring Engine</text>
+      <text x="680" y="370" font-size="15" fill="#d6efea">readiness · mistakes · streak</text>
+    </g>
+
+    <!-- Services -->
+    <g text-anchor="middle">
+      <rect x="150" y="455" width="220" height="80" rx="14" fill="#e8f4f2" stroke="#1f7a6d" stroke-width="2.5"/>
+      <text x="260" y="490" font-size="22" font-weight="700">Firebase</text>
+      <text x="260" y="515" font-size="14" fill="#5b6475">Google login + database</text>
+
+      <rect x="415" y="455" width="220" height="80" rx="14" fill="#fbf3e2" stroke="#c98a12" stroke-width="2.5"/>
+      <text x="525" y="490" font-size="22" font-weight="700">AI (Gemini)</text>
+      <text x="525" y="515" font-size="14" fill="#5b6475">feedback · summaries</text>
+
+      <rect x="680" y="455" width="220" height="80" rx="14" fill="#eef1f7" stroke="#1b2a4a" stroke-width="2.5"/>
+      <text x="790" y="490" font-size="22" font-weight="700">GitHub</text>
+      <text x="790" y="515" font-size="14" fill="#5b6475">checks project code</text>
+    </g>
+
+    <!-- Arrows -->
+    <g stroke="#1b2a4a" stroke-width="3" fill="none" marker-end="url(#ar)">
+      <line x1="315" y1="105" x2="315" y2="166"/>
+      <line x1="525" y1="105" x2="525" y2="166"/>
+      <line x1="735" y1="105" x2="735" y2="166"/>
+      <line x1="370" y1="250" x2="370" y2="301"/>
+      <line x1="510" y1="350" x2="536" y2="350"/>
+      <line x1="300" y1="395" x2="270" y2="451"/>
+      <line x1="430" y1="395" x2="500" y2="451"/>
+      <line x1="480" y1="395" x2="760" y2="451"/>
+    </g>
+  </svg>
+  <div class="notes">
+    <div><b>Say it in one line:</b> Students, seniors and admins use one web app; the server checks who they are, scores their work, and stores it in Firebase.</div>
+    <div><b>What makes it trustworthy:</b> scores come from a fixed formula, not guesses. AI only gives feedback, and answer keys never reach the browser.</div>
+    <div><b>Live today:</b> deployed on Vercel with Google login, real database and AI. TRL 5 → TRL 6 target.</div>
+  </div>
+</section>
+
+<!-- PAGE 2: HOW IT WORKS (the loop) -->
+<section class="page">
+  <h1>How ProofPrep Works</h1>
+  <div class="sub">One loop that repeats every day</div>
+  <svg viewBox="0 0 1000 520" role="img" aria-label="ProofPrep loop">
+    <defs>
+      <marker id="ar2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b2a4a"/></marker>
+    </defs>
+    <circle cx="500" cy="260" r="175" fill="none" stroke="#d7dbe3" stroke-width="3" stroke-dasharray="8 8"/>
+    <g text-anchor="middle">
+      <rect x="380" y="20" width="240" height="96" rx="16" fill="#fbefeb" stroke="#b5452b" stroke-width="3"/>
+      <text x="500" y="60" font-size="28" font-weight="800" fill="#b5452b">1. DIAGNOSE</text>
+      <text x="500" y="92" font-size="16" fill="#5b6475">quick test finds weak spots</text>
+
+      <rect x="700" y="212" width="260" height="96" rx="16" fill="#fbf3e2" stroke="#c98a12" stroke-width="3"/>
+      <text x="830" y="252" font-size="28" font-weight="800" fill="#c98a12">2. TARGET</text>
+      <text x="830" y="284" font-size="16" fill="#5b6475">daily plan for your company</text>
+
+      <rect x="380" y="404" width="240" height="96" rx="16" fill="#e8f4f2" stroke="#1f7a6d" stroke-width="3"/>
+      <text x="500" y="444" font-size="28" font-weight="800" fill="#1f7a6d">3. PRACTISE</text>
+      <text x="500" y="476" font-size="16" fill="#5b6475">code · speak · mock interview</text>
+
+      <rect x="40" y="212" width="260" height="96" rx="16" fill="#efedfa" stroke="#5b4bb7" stroke-width="3"/>
+      <text x="170" y="252" font-size="28" font-weight="800" fill="#5b4bb7">4. RE-MEASURE</text>
+      <text x="170" y="284" font-size="16" fill="#5b6475">new readiness score</text>
+
+      <text x="500" y="250" font-size="22" fill="#5b6475">Readiness for</text>
+      <text x="500" y="285" font-size="30" font-weight="800" fill="#1b2a4a">your company</text>
+    </g>
+    <g stroke="#1b2a4a" stroke-width="3.5" fill="none" marker-end="url(#ar2)">
+      <path d="M620 80 Q 790 100 820 205"/>
+      <path d="M820 312 Q 790 420 625 450"/>
+      <path d="M378 450 Q 210 420 180 315"/>
+      <path d="M180 208 Q 210 100 376 80"/>
+    </g>
+  </svg>
+  <div class="notes">
+    <div><b>New: Seniors → Juniors.</b> Placed seniors share real interview questions; an admin approves; AI turns them into company tips.</div>
+    <div><b>New: Speaking + Streak.</b> Record yourself on a daily topic and get feedback on structure, pace and filler words. Practise daily to keep a streak.</div>
+    <div><b>New: Admin console.</b> See who's enrolled and how they're doing, approve senior posts, add or remove admins.</div>
+  </div>
+</section>
+
+</body>
+</html>

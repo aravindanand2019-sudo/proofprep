@@ -18,6 +18,7 @@ async function fieldsFor(
         updates: {
           "profile.targetRole": request.targetRole,
           "profile.targetCompanies": [...new Set(request.targetCompanies)],
+          "profile.yearOfStudy": request.yearOfStudy,
         },
       };
     }

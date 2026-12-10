@@ -25,6 +25,7 @@ export default async function PersonalDetailsPage() {
           targetCompanies: p.targetCompanies ?? [],
           placementDate: p.placementDate ? p.placementDate.toISOString().slice(0, 10) : "",
           hoursPerDay: p.hoursPerDay ?? DEFAULT_HOURS_PER_DAY,
+          yearOfStudy: p.yearOfStudy ?? "",
         }}
       />
     </>

@@ -54,6 +54,11 @@ export const CommAttemptSchema = z
     missingParts: z.array(z.string()),
     restructured: z.string(),
     tips: z.array(z.string()),
+    /** v2: where the answer came from. Absent on assessment/drill attempts. */
+    source: z.enum(["speaking"]).optional(),
+    mode: z.enum(["audio", "video", "upload", "typed"]).optional(),
+    /** Speaking topic text (speaking topics are not in commPrompts). */
+    promptText: z.string().optional(),
     createdAt: TimestampSchema,
   })
   .refine((a) => Math.abs(a.overall - commOverall(a.scores)) <= OVERALL_TOLERANCE, {

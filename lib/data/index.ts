@@ -6,3 +6,4 @@ export * from "./learning";
 export * from "./scores";
 export * from "./projects";
 export * from "./coding";
+export * from "./v2";

@@ -1,12 +1,14 @@
 // Home (screen #6): readiness headline → Today → module grid.
 import Link from "next/link";
 import { PageHeader } from "@/components/kit";
+import { StreakCard } from "@/components/streak-card";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getHomeData } from "@/lib/home/getHomeData";
 import { COMPONENT_NAMES, CONFIDENCE_TEXT, LABEL_STYLE } from "@/lib/home/format";
 import type { ReadinessCard } from "@/lib/home/types";
 import { getSessionUid } from "@/lib/server/session";
+import { getStreakView } from "@/lib/server/streak";
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +44,8 @@ function ReadinessTile({ card, assessed }: { card: ReadinessCard; assessed: bool
 }
 
 export default async function HomePage() {
-  const data = await getHomeData((await getSessionUid()) ?? "");
+  const uid = (await getSessionUid()) ?? "";
+  const [data, streak] = await Promise.all([getHomeData(uid), getStreakView(uid)]);
   const assessed = data.assessmentStatus === "done";
 
   return (
@@ -51,6 +54,8 @@ export default async function HomePage() {
         title={`Hi ${data.firstName}`}
         description="Your placement readiness, per target company."
       />
+
+      <StreakCard streak={streak} />
 
       <section aria-label="Readiness" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {data.readiness.map((card) => (

@@ -1,13 +1,22 @@
 import { PageHeader } from "@/components/kit";
+import { RefreshOnPractice } from "@/components/refresh-on-practice";
+import { StreakCard } from "@/components/streak-card";
+import { getSessionUid } from "@/lib/server/session";
+import { getStreakView } from "@/lib/server/streak";
 import { PracticeTabs } from "./practice-tabs";
 
-export default function DailyPracticePage() {
+export const dynamic = "force-dynamic";
+
+export default async function DailyPracticePage() {
+  const streak = await getStreakView((await getSessionUid()) ?? "");
   return (
     <>
       <PageHeader
         title="Daily Practice"
-        description="Three coding problems a day, picked for your domain and weakest skills: classics from LeetCode, Codeforces and HackerRank. Write the code, run the tests, submit."
+        description="Three coding problems, a concept drill and a speaking topic every day, picked for your domain and weakest skills. Any one of them keeps your streak going."
       />
+      <RefreshOnPractice />
+      <StreakCard streak={streak} compact />
       <PracticeTabs />
     </>
   );

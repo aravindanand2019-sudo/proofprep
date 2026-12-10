@@ -20,6 +20,10 @@ function toContentBlock(part: PromptPart): Anthropic.ContentBlockParam {
       source: { type: "base64", media_type: "application/pdf", data: part.base64 },
     };
   }
+  if (part.type === "media") {
+    // Claude has no audio input; callers check provider.supportsMedia first.
+    return { type: "text", text: "[audio omitted: not supported by this provider]" };
+  }
   return { type: "text", text: part.text };
 }
 

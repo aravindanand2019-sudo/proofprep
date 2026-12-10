@@ -2,7 +2,7 @@
 import { llm } from "@/lib/llm/call";
 import { LlmError } from "@/lib/llm/errors";
 import type { PromptId, PromptInput } from "@/lib/llm/prompts";
-import { PROVIDER_KEY_ENV } from "@/lib/llm/providers";
+import { getProvider, PROVIDER_KEY_ENV } from "@/lib/llm/providers";
 import type { z } from "zod";
 
 function keyEnv(): string {
@@ -11,6 +11,15 @@ function keyEnv(): string {
 
 export function llmConfigured(): boolean {
   return Boolean(process.env[keyEnv()]);
+}
+
+/** True when the active provider can read audio/video (needed for uploaded recordings). */
+export function llmSupportsMedia(): boolean {
+  try {
+    return llmConfigured() && Boolean(getProvider("p-transcribe").supportsMedia);
+  } catch {
+    return false;
+  }
 }
 
 export type LlmOutcome<T> = { ok: true; data: T } | { ok: false; error: string };

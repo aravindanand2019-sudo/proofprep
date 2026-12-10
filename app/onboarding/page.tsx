@@ -28,6 +28,7 @@ export default async function OnboardingPage() {
   const defaults: OnboardingDefaults = {
     targetRole: profile.targetRole ?? "",
     targetCompanies: profile.targetCompanies ?? [],
+    yearOfStudy: profile.yearOfStudy ?? "",
     placementDate: toDateInput(profile.placementDate),
     hoursPerDay: profile.hoursPerDay ?? DEFAULT_HOURS_PER_DAY,
     github: profile.links?.github ?? "",

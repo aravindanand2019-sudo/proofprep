@@ -1,7 +1,7 @@
 // Onboarding steps and request shapes (PLAN.md Section 1, point 1). Shared by the
 // stepper (client) and /api/onboarding (server).
 import { z } from "zod";
-import { MAX_TARGET_COMPANIES } from "./schemas/index.ts";
+import { MAX_TARGET_COMPANIES, YearOfStudySchema } from "./schemas/index.ts";
 
 // Links and resume moved to /connect, so the "optional" step is skipped.
 export const FORM_STEPS = ["target", "timeline", "assessment"] as const;
@@ -36,6 +36,7 @@ export const OnboardingRequestSchema = z.discriminatedUnion("step", [
       .array(z.string().min(1))
       .min(1, "Pick at least one company")
       .max(MAX_TARGET_COMPANIES, `Pick at most ${MAX_TARGET_COMPANIES} companies`),
+    yearOfStudy: YearOfStudySchema,
   }),
   z.object({
     step: z.literal("timeline"),

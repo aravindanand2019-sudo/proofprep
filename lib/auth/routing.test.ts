@@ -32,3 +32,13 @@ describe("redirectFor", () => {
     expect(redirectFor("/status", "target")).toBeNull();
   });
 });
+
+describe("admin paths", () => {
+  it("lets any signed-in user reach /admin (the page checks the role)", () => {
+    expect(redirectFor("/admin", "target")).toBeNull();
+    expect(redirectFor("/admin", "done")).toBeNull();
+  });
+  it("still sends signed-out visitors home", () => {
+    expect(redirectFor("/admin", null)).toBe("/");
+  });
+});
